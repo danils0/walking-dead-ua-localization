@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+
   const STORAGE_KEY = "twd-ua-localization-v2";
   const LEGACY_STORAGE_KEY = "twd-ua-localization-v1";
   const GLOSSARY_KEY = "twd-ua-glossary-v1";
@@ -33,7 +35,6 @@
   let toastTimer = null;
 
   const $ = (id) => document.getElementById(id);
-  const clone = (value) => JSON.parse(JSON.stringify(value));
   const escapeHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   const normalizeStatus = (value) => STATUS[value] ? value : "draft";
   const seasonLabel = (season) => ({ "1": "Сезон 1", "2": "Сезон 2", "3": "Сезон 3", "4": "Сезон 4", m: "Michonne", ui: "Меню та інтерфейс" }[String(season)] || "Без сезону");

@@ -750,7 +750,7 @@ import { TTARCH2Reader, inspectLuaBytes } from "./src/ttarch2-reader.js";
     $("archive-preview-title").textContent = name;
     $("archive-preview-size").textContent = formatArchiveSize(bytes.length);
     $("archive-preview").readOnly = true;
-    const isLua = /\.lua$/i.test(name);
+    const isLua = /\.(lua|lenc)$/i.test(name);
     const inspection = isLua ? inspectLuaBytes(bytes) : null;
 
     if (inspection && inspection.kind === "text") {
@@ -760,7 +760,7 @@ import { TTARCH2Reader, inspectLuaBytes } from "./src/ttarch2-reader.js";
       $("archive-preview-note").textContent = allowLuaEdit
         ? "Текстовий Lua-скрипт. Можна відредагувати та завантажити окремим файлом."
         : "Текстовий Lua-скрипт із архіву. Після редагування його можна завантажити окремо; змінений .ttarch2 поки не перепаковується.";
-    } else if (inspection && inspection.kind === "bytecode") {
+    } else if (inspection && (inspection.kind === "bytecode" || inspection.kind === "encrypted")) {
       $("archive-preview").value = inspection.message + "\n\nПерші байти: " + bytesToHex(bytes, 96);
       $("archive-preview-note").textContent = inspection.message;
     } else {
@@ -871,7 +871,7 @@ import { TTARCH2Reader, inspectLuaBytes } from "./src/ttarch2-reader.js";
 
     try {
       const lowerName = file.name.toLowerCase();
-      if (lowerName.endsWith(".lua")) {
+      if (lowerName.endsWith(".lua") || lowerName.endsWith(".lenc")) {
         const bytes = new Uint8Array(await file.arrayBuffer());
         standaloneLuaName = file.name;
         showGameFilePreview(file.name, bytes, true);

@@ -39,7 +39,7 @@ function buildNcttArchive() {
   return new File([result], "sample.ttarch2", { type: "application/octet-stream" });
 }
 
-function buildZcttArchive() {
+function buildCompressedArchive(magic, keyBytes) {
   const name = "scripts/demo.lua";
   const nameBytes = encoder.encode(name + "\0");
   const nameSize = nameBytes.length;
@@ -62,17 +62,22 @@ function buildZcttArchive() {
   logical.set(nameBytes, namesStart);
   logical.set(fileBytes, dataOffset);
 
-  const compressed = new Uint8Array(deflateSync(logical));
+  let compressed = new Uint8Array(deflateSync(logical));
+  if (keyBytes) compressed = new TelltaleBlowfishV7(keyBytes).encrypt(compressed);
   const compressedStart = 28;
   const archive = new Uint8Array(compressedStart + compressed.length);
   const archiveView = new DataView(archive.buffer);
-  writeString(archive, 0, "ZCTT");
+  writeString(archive, 0, magic);
   archiveView.setUint32(4, 4096, true);
   archiveView.setInt32(8, 1, true);
   archiveView.setBigUint64(12, BigInt(compressedStart), true);
   archiveView.setBigUint64(20, BigInt(compressedStart + compressed.length), true);
   archive.set(compressed, compressedStart);
   return new File([archive], "sample-compressed.ttarch2", { type: "application/octet-stream" });
+}
+
+function buildZcttArchive() {
+  return buildCompressedArchive("ZCTT", null);
 }
 
 test("reads a plain NCTT archive and extracts a Lua resource", async () => {
@@ -91,6 +96,17 @@ test("reads a ZCTT DEFLATE archive and extracts a Lua resource", async () => {
   assert.equal(reader.files.length, 1);
   const bytes = await reader.readFile(reader.files[0]);
   assert.equal(decoder.decode(bytes), "return 42\n");
+});
+
+
+test("reads an encrypted ECTT DEFLATE archive with a user-entered key", async () => {
+  const key = Uint8Array.from({ length: 16 }, (_, index) => index + 1);
+  const keyHex = Array.from(key, (value) => value.toString(16).padStart(2, "0")).join("");
+  const keyWithWhitespace = keyHex.match(/.{1,8}/g).join(" ");
+  const reader = await TTARCH2Reader.open(buildCompressedArchive("ECTT", key), { keyHex: keyWithWhitespace });
+  assert.equal(reader.magic, "ECTT");
+  assert.equal(reader.isEncrypted, true);
+  assert.equal(decoder.decode(await reader.readFile(reader.files[0])), "return 42\n");
 });
 
 test("identifies plain Lua and compiled Lua bytecode", () => {

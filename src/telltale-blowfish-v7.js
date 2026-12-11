@@ -25,7 +25,6 @@ export class TelltaleBlowfishV7 {
     this.p = boxes.p.map((value) => BigInt(value >>> 0));
     this.s = boxes.s.map((box) => box.map((value) => BigInt(value >>> 0)));
 
-    this.s[0][118] = BigInt(swap32(Number(this.s[0][118])));
     let keyOffset = 0;
     for (let i = 0; i < 18; i++) {
       let word = 0n;
@@ -35,22 +34,45 @@ export class TelltaleBlowfishV7 {
       }
       this.p[i] ^= word;
     }
+    this.s[0][118] = BigInt(swap32(Number(this.s[0][118])));
 
     let left = 0n;
     let right = 0n;
     for (let i = 0; i < 18; i += 2) {
-      [left, right] = this.encryptWords(left, right);
+      [left, right] = this.encryptKeyScheduleWords(left, right);
       this.p[i] = left;
       this.p[i + 1] = right;
     }
 
     for (let box = 0; box < 4; box++) {
       for (let i = 0; i < 256; i += 2) {
-        [left, right] = this.encryptWords(left, right);
+        [left, right] = this.encryptKeyScheduleWords(left, right);
         this.s[box][i] = left;
         this.s[box][i + 1] = right;
       }
     }
+  }
+
+
+  roundStandard(a, b, roundNumber) {
+    const s = this.s;
+    const i0 = byteAt(b, 24);
+    const i1 = byteAt(b, 16);
+    const i2 = byteAt(b, 8);
+    const i3 = byteAt(b, 0);
+    const first = (s[0][i0] + s[1][i1]) ^ s[2][i2];
+    const second = first + s[3][i3];
+    return (second ^ this.p[roundNumber] ^ a) & MASK_64;
+  }
+
+  encryptKeyScheduleWords(left, right) {
+    left ^= this.p[0];
+    for (let round = 1; round <= 16; round += 2) {
+      right = this.roundStandard(right, left, round);
+      left = this.roundStandard(left, right, round + 1);
+    }
+    right ^= this.p[17];
+    return [right & MASK_64, left & MASK_64];
   }
 
   round(a, b, roundNumber) {

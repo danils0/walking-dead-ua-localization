@@ -32,7 +32,7 @@ function ensureRange(bytes, offset, length, label) {
 }
 
 function parseHexKey(value) {
-  const clean = String(value || "").replace(/\\s+/g, "").replace(/^0x/i, "");
+  const clean = String(value || "").replace(/\s+/g, "").replace(/^0x/i, "");
   if (!clean) return null;
   if (!/^[0-9a-f]+$/i.test(clean) || clean.length % 2 !== 0 || clean.length > 112) {
     throw new Error("Ключ Blowfish має бути шістнадцятковим рядком парної довжини (до 56 байтів).");

@@ -7,6 +7,15 @@ import { TelltaleBlowfishV7 } from "../src/telltale-blowfish-v7.js";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+const definitiveKey = Uint8Array.from([
+  0x96, 0xCA, 0x99, 0x9F, 0x8D, 0xDA, 0x9A, 0x87, 0xD7, 0xCD, 0xD9,
+  0xBB, 0x93, 0xD1, 0xBE, 0xC0, 0xD7, 0x91, 0x71, 0xDC, 0x9E, 0xD9,
+  0x8D, 0xD0, 0xD1, 0x8C, 0xD8, 0xC3, 0xA0, 0xB0, 0xC6, 0x95, 0xC3,
+  0x9C, 0x93, 0xBB, 0xCC, 0xCC, 0xA7, 0xD3, 0xB9, 0xD9, 0xD9, 0xD0,
+  0x8E, 0x93, 0xBE, 0xDA, 0xAE, 0xD1, 0x8D, 0x77, 0xD5, 0xD3, 0xA3
+]);
+
+
 function writeString(buffer, offset, value) {
   buffer.set(encoder.encode(value), offset);
 }
@@ -106,6 +115,14 @@ test("reads an encrypted ECTT DEFLATE archive with a user-entered key", async ()
   const reader = await TTARCH2Reader.open(buildCompressedArchive("ECTT", key), { keyHex: keyWithWhitespace });
   assert.equal(reader.magic, "ECTT");
   assert.equal(reader.isEncrypted, true);
+  assert.equal(decoder.decode(await reader.readFile(reader.files[0])), "return 42\n");
+});
+
+
+test("uses the built-in Definitive Series key for encrypted ECTT", async () => {
+  const reader = await TTARCH2Reader.open(buildCompressedArchive("ECTT", definitiveKey));
+  assert.equal(reader.isEncrypted, true);
+  assert.equal(reader.usedBuiltInKey, true);
   assert.equal(decoder.decode(await reader.readFile(reader.files[0])), "return 42\n");
 });
 

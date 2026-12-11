@@ -100,7 +100,7 @@
             <div id="editor-empty" class="editor-empty">
               <div class="empty-glyph">文</div>
               <strong>Оберіть репліку</strong>
-              <p>Виберіть запис зі списку або імпортуйте TSV-файл, експортований із TTG-Tools.</p>
+              <p>Виберіть запис зі списку або імпортуйте TSV, підготовлений через Auto(De)Packer у TTG-Tools.</p>
               <button class="button button-secondary" id="empty-import-button" type="button">Імпортувати файл</button>
             </div>
             <div id="editor-content" hidden>
@@ -131,7 +131,7 @@
             </div>
           </section>
         </div>
-        <div class="demo-notice" id="demo-notice"><span class="notice-icon">i</span><span>Зараз відкрито демонстраційний набір. Це вигадані приклади, а не текст гри. Імпортуйте один або кілька TSV, отриманих із TTG-Tools, щоб почати роботу з реальними репліками.</span><button class="text-button" id="dismiss-demo" type="button" aria-label="Закрити повідомлення">×</button></div>
+        <div class="demo-notice" id="demo-notice"><span class="notice-icon">i</span><span>Зараз відкрито демонстраційний набір. Це вигадані приклади, а не текст гри. Спершу витягніть .langdb через Archive Unpacker, експортуйте його в TSV через Auto(De)Packer і лише тоді імпортуйте TSV сюди.</span><button class="text-button" id="dismiss-demo" type="button" aria-label="Закрити повідомлення">×</button></div>
       </section>
 
       <section class="view" id="view-glossary" aria-labelledby="glossary-title" hidden>
@@ -146,7 +146,7 @@
           <div class="project-block project-wide"><span class="stat-label">НАЗВА</span><h2>The Walking Dead: The Telltale Definitive Series</h2><p>Неофіційна українська фанатська локалізація. Мета — підготувати якісний текстовий переклад для PC-версії гри.</p></div>
           <div class="project-block"><span class="stat-label">РЕПЛІКИ</span><strong class="project-number" id="project-total">0</strong><span class="project-caption">у робочому наборі</span></div>
           <div class="project-block"><span class="stat-label">ГОТОВНІСТЬ</span><strong class="project-number" id="project-percent">0%</strong><span class="project-caption">заповнених перекладів</span></div>
-          <div class="project-block project-wide"><span class="stat-label">РОБОЧИЙ ПРОЦЕС</span><ol class="process-list"><li><strong>Експорт текстів</strong><span>Розпакуйте потрібні ресурси гри та експортуйте тексти через TTG-Tools у формат TSV.</span></li><li><strong>Переклад і редактура</strong><span>Завантажте TSV на цю сторінку, працюйте з репліками й узгоджуйте термінологію.</span></li><li><strong>Зворотний імпорт</strong><span>Завантажте перекладений TSV і імпортуйте його у відповідні функції TTG-Tools.</span></li></ol></div>
+          <div class="project-block project-wide"><span class="stat-label">РОБОЧИЙ ПРОЦЕС</span><ol class="process-list"><li><strong>Розпакування ресурсів</strong><span>Відкрийте архів у Archive Unpacker та витягніть потрібний текстовий ресурс .langdb.</span></li><li><strong>Текстовий експорт</strong><span>У Auto(De)Packer експортуйте .langdb у TSV. Сайт працює з TSV, а не з бінарним .langdb.</span></li><li><strong>Переклад і редактура</strong><span>Завантажте TSV на цю сторінку, працюйте з репліками й узгоджуйте термінологію.</span></li><li><strong>Повернення в гру</strong><span>Експортуйте TSV із сайту, імпортуйте його через Auto(De)Packer назад у .langdb, а потім зберіть мод через Mod Creator.</span></li></ol></div>
           <div class="project-block project-wide"><span class="stat-label">ЗБЕРЕЖЕННЯ</span><p>Чернетки зберігаються в цьому браузері. Погоджені переклади публікуються в каталозі data/ репозиторію та завантажуються сайтом. Для подання змін використовується JSON-внесок через fork і Pull Request.</p><div class="inline-actions"><button class="button button-secondary" id="project-export-json" type="button">Експортувати резервну копію JSON</button><button class="button button-secondary" id="refresh-published-button" type="button">Оновити погоджені дані з GitHub</button><button class="button button-danger" id="reset-project-button" type="button">Скинути локальні зміни</button></div></div>
         </div>
       </section>
@@ -199,11 +199,11 @@
       <section class="view" id="view-guide" aria-labelledby="guide-title" hidden>
         <div class="page-heading"><div><div class="eyebrow">ЯК ПОЧАТИ РОБОТУ</div><h1 id="guide-title">Інструкція</h1><p class="page-subtitle">Підготовка текстів у TTG-Tools та перенесення перекладу назад у гру.</p></div></div>
         <div class="guide-content">
-          <article class="guide-step"><div class="step-number">01</div><div><h2>Підготуйте оригінальні тексти</h2><p>У TTG-Tools відкрийте ресурси The Walking Dead: The Telltale Definitive Series та експортуйте потрібні текстові файли. Для цієї платформи редактор підтримує TSV: ідентифікатор, персонаж, оригінальна репліка та переклад.</p></div></article>
+          <article class="guide-step"><div class="step-number">01</div><div><h2>Підготуйте оригінальні тексти</h2><p>У TTG-Tools відкрийте архіви гри через **Archive Unpacker** і витягніть текстові ресурси `.langdb`. Потім у **Auto(De)Packer** експортуйте потрібний ресурс у TSV. Сайт не відкриває бінарні `.langdb` безпосередньо; він очікує TSV із 3 або 4 колонками: ID, персонаж/категорія, оригінал і, за наявності, переклад.</p></div></article>
           <article class="guide-step"><div class="step-number">02</div><div><h2>Завантажте TSV у редактор</h2><p>Натисніть «Імпорт» у верхній панелі й виберіть файл .tsv або .txt. Записи з однаковими ID об'єднуються; уже наявний переклад зберігається, якщо в новому файлі відповідне поле порожнє.</p></div></article>
           <article class="guide-step"><div class="step-number">03</div><div><h2>Перекладіть і відредагуйте</h2><p>Виберіть репліку у списку, прочитайте оригінал і введіть український варіант. Статуси допомагають відрізняти чернетки від перевірених перекладів. Глосарій зберігає узгоджені відповідники.</p></div></article>
-          <article class="guide-step"><div class="step-number">04</div><div><h2>Експортуйте результат</h2><p>Кнопка «Експорт TSV» створює файл із чотирма колонками: ID, персонаж, оригінал і переклад. Збережіть його окремо та перевірте імпорт у TTG-Tools на копії файлів гри.</p></div></article>
-          <div class="guide-warning"><strong>Важливі обмеження першої версії</strong><p>Дані редактора зберігаються локально у вашому браузері. Для подання командних змін використовуйте вкладку «Внески» та GitHub Pull Request. Не редагуйте один і той самий ресурс паралельно без узгодження. Перед масовим імпортом перевірте кілька тестових реплік у грі.</p></div>
+          <article class="guide-step"><div class="step-number">04</div><div><h2>Експортуйте результат</h2><p>Кнопка «Експорт TSV» створює файл із чотирма колонками: ID, персонаж, оригінал і переклад. Імпортуйте його через **Auto(De)Packer** назад у відповідний `.langdb`, після чого зберіть мод через **Mod Creator**. Спочатку перевірте невеликий ресурс на копії гри.</p></div></article>
+          <div class="guide-warning"><strong>Важливі обмеження</strong><p>Сайт не редагує бінарні `.langdb` напряму: для перетворення між `.langdb` і TSV використовуйте TTG-Tools Auto(De)Packer. Дані редактора зберігаються локально у вашому браузері. Для подання командних змін використовуйте вкладку «Внески» та GitHub Pull Request. Не редагуйте один і той самий ресурс паралельно без узгодження. Перед масовим імпортом перевірте кілька тестових реплік у грі.</p></div>
           <p class="guide-links"><a href="https://github.com/HeitorSpectre/TTG-Tools" target="_blank" rel="noreferrer">TTG-Tools на GitHub ↗</a><a href="https://github.com/HeitorSpectre/TTG-Tools/blob/master/README.md" target="_blank" rel="noreferrer">Формати й можливості інструмента ↗</a></p>
         </div>
       </section>

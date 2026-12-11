@@ -115,6 +115,7 @@ test("identifies plain Lua and compiled Lua bytecode", () => {
     text: "local answer = 42\n"
   });
   assert.equal(inspectLuaBytes(new Uint8Array([0x1b, 0x4c, 0x75, 0x61, 0x51, 0, 1, 4])).kind, "bytecode");
+  assert.equal(inspectLuaBytes(new Uint8Array([0x1b, 0x4c, 0x45, 0x6e, 1, 2, 3])).kind, "encrypted");
 });
 
 test("TTG Blowfish v7 transform is reversible for complete 8-byte blocks", () => {

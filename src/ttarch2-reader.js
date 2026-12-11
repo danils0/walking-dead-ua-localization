@@ -1,4 +1,4 @@
-import { Blowfish } from "./vendor/blowfish/Blowfish.mjs";
+import { TelltaleBlowfishV7 } from "./telltale-blowfish-v7.js";
 
 const MAX_FILES = 1000000;
 const MAX_HEADER_BYTES = 256 * 1024 * 1024;
@@ -187,7 +187,7 @@ export class TTARCH2Reader {
       if (this.isEncrypted) {
         const key = parseHexKey(this.keyHex);
         if (!key) throw new Error("Архів зашифровано. Введіть Blowfish-ключ гри у полі над списком файлів.");
-        this.cipher = new Blowfish(key, Blowfish.MODE.ECB, Blowfish.PADDING.NULL, 7);
+        this.cipher = new TelltaleBlowfishV7(key);
       }
       await this.openCompressed();
     }
@@ -318,7 +318,7 @@ export class TTARCH2Reader {
 
     const raw = await this.readAt(this.blockStarts[index], this.blockSizes[index], "стисненого блоку " + index);
     let decoded = raw;
-    if (this.isEncrypted) decoded = this.cipher.decryptRawTelltaleV7(decoded);
+    if (this.isEncrypted) decoded = this.cipher.decrypt(decoded);
     if (decoded.length !== this.chunkSize) decoded = await inflateBlock(decoded);
 
     if (decoded.length > this.chunkSize) throw new Error("Розпакований блок перевищує оголошений розмір chunkSize.");

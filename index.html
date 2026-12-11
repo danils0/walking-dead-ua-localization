@@ -214,13 +214,13 @@
               <input id="archive-file-input" type="file" accept=".ttarch2,.obb,.lua,.lenc">
             </label>
             <label class="archive-field archive-key-field">
-              <span>КЛЮЧ BLOWFISH (HEX, ЗА ПОТРЕБИ)</span>
-              <input id="archive-key" type="password" autocomplete="off" spellcheck="false" placeholder="Введіть ключ для зашифрованого архіву">
+              <span>ВЛАСНИЙ КЛЮЧ BLOWFISH (HEX, НЕОБОВ’ЯЗКОВО)</span>
+              <input id="archive-key" type="password" autocomplete="off" spellcheck="false" placeholder="Для Definitive Series ключ уже вбудовано">
             </label>
             <button class="button button-primary" id="archive-open-button" type="button">Відкрити файл</button>
           </div>
           <div class="archive-help">
-            <span id="archive-key-note">Ключ не записується в localStorage.</span>
+            <span id="archive-key-note">Для Definitive Series ключ застосовується автоматично. Власний ключ має пріоритет; ключі не зберігаються.</span>
             <span>Oodle, зашифрований Lua та Lua-байткод поки не розшифровуються.</span>
           </div>
         </div>
@@ -265,7 +265,7 @@
       <section class="view" id="view-guide" aria-labelledby="guide-title" hidden>
         <div class="page-heading"><div><div class="eyebrow">ЯК ПОЧАТИ РОБОТУ</div><h1 id="guide-title">Інструкція</h1><p class="page-subtitle">Підготовка текстів у TTG-Tools та перенесення перекладу назад у гру.</p></div></div>
         <div class="guide-content">
-          <article class="guide-step"><div class="step-number">01</div><div><h2>Підготуйте оригінальні тексти</h2><p>У вкладці «Файли гри» відкрийте сумісний `.ttarch2`/`.obb`, перегляньте каталог і вилучіть потрібний ресурс. Для незжатих `NCTT` та DEFLATE `ZCTT`/`ECTT` доступне читання; для зашифрованого `ECTT` потрібен ключ гри. Oodle поки не підтримується. Для `.langdb` використовуйте TTG-Tools Auto(De)Packer і експортуйте TSV.</p></div></article>
+          <article class="guide-step"><div class="step-number">01</div><div><h2>Підготуйте оригінальні тексти</h2><p>У вкладці «Файли гри» відкрийте сумісний `.ttarch2`/`.obb`, перегляньте каталог і вилучіть потрібний ресурс. Для незжатих `NCTT` та DEFLATE `ZCTT`/`ECTT` доступне читання; для `ECTT` автоматично застосовується ключ Definitive Series. Oodle поки не підтримується. Для `.langdb` використовуйте TTG-Tools Auto(De)Packer і експортуйте TSV.</p></div></article>
           <article class="guide-step"><div class="step-number">02</div><div><h2>Завантажте TSV у редактор</h2><p>Натисніть «Імпорт» у верхній панелі й виберіть TSV/TXT, отриманий через Auto(De)Packer. Записи з однаковими ID об'єднуються; уже наявний переклад зберігається, якщо в новому файлі відповідне поле порожнє.</p></div></article>
           <article class="guide-step"><div class="step-number">03</div><div><h2>Перекладіть і відредагуйте</h2><p>Виберіть репліку у списку, прочитайте оригінал і введіть український варіант. Статуси допомагають відрізняти чернетки від перевірених перекладів. Глосарій зберігає узгоджені відповідники.</p></div></article>
           <article class="guide-step"><div class="step-number">04</div><div><h2>Експортуйте результат</h2><p>Кнопка «Експорт TSV» створює файл із чотирма колонками: ID, персонаж, оригінал і переклад. Поверніть його через Auto(De)Packer у відповідний `.langdb`. Браузерний переглядач поки не перепаковує змінені `.ttarch2`; завантажені ресурси потрібно пакувати окремим сумісним інструментом.</p></div></article>

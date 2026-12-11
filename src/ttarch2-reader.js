@@ -4,6 +4,16 @@ const MAX_FILES = 1000000;
 const MAX_HEADER_BYTES = 256 * 1024 * 1024;
 const MAX_BLOCKS = 100000;
 const MAX_RESOURCE_BYTES = 256 * 1024 * 1024;
+// The Walking Dead: The Telltale Definitive Series archive key, sourced from
+// HeitorSpectre/TTG-Tools (Forms/MainMenu.cs, WDTDS).
+const DEFINITIVE_SERIES_KEY = Uint8Array.from([
+  0x96, 0xCA, 0x99, 0x9F, 0x8D, 0xDA, 0x9A, 0x87, 0xD7, 0xCD, 0xD9,
+  0xBB, 0x93, 0xD1, 0xBE, 0xC0, 0xD7, 0x91, 0x71, 0xDC, 0x9E, 0xD9,
+  0x8D, 0xD0, 0xD1, 0x8C, 0xD8, 0xC3, 0xA0, 0xB0, 0xC6, 0x95, 0xC3,
+  0x9C, 0x93, 0xBB, 0xCC, 0xCC, 0xA7, 0xD3, 0xB9, 0xD9, 0xD9, 0xD0,
+  0x8E, 0x93, 0xBE, 0xDA, 0xAE, 0xD1, 0x8D, 0x77, 0xD5, 0xD3, 0xA3
+]);
+
 
 function ascii(bytes) {
   let result = "";
@@ -185,8 +195,9 @@ export class TTARCH2Reader {
         throw new Error("Цей .ttarch2 використовує Oodle LZ (" + this.magic + "). Читання Oodle потребує окремого WebAssembly-модуля; цей архів поки не можна відкрити.");
       }
       if (this.isEncrypted) {
-        const key = parseHexKey(this.keyHex);
-        if (!key) throw new Error("Архів зашифровано. Введіть Blowfish-ключ гри у полі над списком файлів.");
+        const customKey = parseHexKey(this.keyHex);
+        const key = customKey || DEFINITIVE_SERIES_KEY;
+        this.usedBuiltInKey = !customKey;
         this.cipher = new TelltaleBlowfishV7(key);
       }
       await this.openCompressed();

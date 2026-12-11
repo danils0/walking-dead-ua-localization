@@ -7,7 +7,7 @@
   <meta name="description" content="Неофіційна українська фанатська платформа для роботи над локалізацією The Walking Dead: The Telltale Definitive Series.">
   <title>Ходячі мерці — українська локалізація</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -23,6 +23,7 @@
         <button class="nav-link" data-view="glossary"><span class="nav-icon">Aa</span> Глосарій</button>
         <button class="nav-link" data-view="project"><span class="nav-icon">◫</span> Проєкт</button>
         <button class="nav-link" data-view="contribute"><span class="nav-icon">↗</span> Внески</button>
+        <button class="nav-link" data-view="archives"><span class="nav-icon">▣</span> Файли гри</button>
         <button class="nav-link" data-view="guide"><span class="nav-icon">ⓘ</span> Інструкція</button>
       </nav>
 
@@ -193,6 +194,71 @@
               <button class="button button-secondary button-full" id="contribution-backup-button" type="button">Завантажити повний backup</button>
             </div>
           </aside>
+        </div>
+      </section>
+
+
+      <section class="view" id="view-archives" aria-labelledby="archives-title" hidden>
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">ЛОКАЛЬНИЙ ПЕРЕГЛЯДАЧ РЕСУРСІВ</div>
+            <h1 id="archives-title">Файли гри</h1>
+            <p class="page-subtitle">Відкривайте архіви .ttarch2 та текстові Lua-файли безпосередньо у браузері. Файли обробляються локально на вашому пристрої.</p>
+          </div>
+        </div>
+
+        <div class="archive-open-panel">
+          <div class="archive-open-fields">
+            <label class="archive-field">
+              <span>ФАЙЛ ГРИ</span>
+              <input id="archive-file-input" type="file" accept=".ttarch2,.obb,.lua">
+            </label>
+            <label class="archive-field archive-key-field">
+              <span>КЛЮЧ BLOWFISH (HEX, ЗА ПОТРЕБИ)</span>
+              <input id="archive-key" type="password" autocomplete="off" spellcheck="false" placeholder="Введіть ключ для зашифрованого архіву">
+            </label>
+            <button class="button button-primary" id="archive-open-button" type="button">Відкрити файл</button>
+          </div>
+          <div class="archive-help">
+            <span id="archive-key-note">Ключ не записується в localStorage.</span>
+            <span>Oodle та скомпільований Lua поки не підтримуються.</span>
+          </div>
+        </div>
+
+        <div class="archive-status" id="archive-status" role="status" aria-live="polite">Виберіть файл .ttarch2 або звичайний .lua.</div>
+
+        <div class="archive-meta" id="archive-meta" hidden></div>
+
+        <div class="archive-browser">
+          <section class="archive-list-panel" aria-label="Вміст архіву">
+            <div class="archive-list-toolbar">
+              <label class="search-field">
+                <span aria-hidden="true">⌕</span>
+                <input id="archive-search" type="search" placeholder="Пошук файлів…" autocomplete="off">
+              </label>
+              <span class="muted-count" id="archive-file-count">0 файлів</span>
+            </div>
+            <div class="archive-files" id="archive-files">
+              <div class="archive-empty">Відкрийте .ttarch2, щоб переглянути його вміст.</div>
+            </div>
+          </section>
+
+          <section class="archive-preview-panel" aria-label="Попередній перегляд ресурсу">
+            <div class="archive-preview-heading">
+              <div>
+                <strong id="archive-preview-title">Оберіть ресурс</strong>
+                <span id="archive-preview-size"></span>
+              </div>
+              <button class="button button-secondary" id="archive-download-button" type="button" disabled>Завантажити файл</button>
+            </div>
+            <textarea id="archive-preview" spellcheck="false" readonly placeholder="Вміст ресурсу з'явиться тут."></textarea>
+            <div class="archive-preview-note" id="archive-preview-note">Для текстових .lua доступне редагування й завантаження окремого файла. Зворотне пакування .ttarch2 буде окремим етапом.</div>
+          </section>
+        </div>
+
+        <div class="archive-warning">
+          <strong>Що підтримує ця версія</strong>
+          <p>Читання каталогів .ttarch2 без стиснення та DEFLATE, включно із зашифрованими архівами з введеним ключем TTG Blowfish v7. Можна переглядати та завантажувати окремі ресурси. Звичайні текстові .lua можна редагувати й зберігати окремо. Oodle, декомпіляція Lua-байткоду та повторне пакування зміненого архіву ще не реалізовані.</p>
         </div>
       </section>
 

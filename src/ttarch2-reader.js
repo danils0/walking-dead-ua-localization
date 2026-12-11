@@ -207,7 +207,7 @@ export class TTARCH2Reader {
   }
 
   async openUncompressed() {
-    const base = await this.readAt(0, 20, "заголовка");
+    const base = await this.readAt(0, 28, "заголовка");
     const view = new DataView(base.buffer, base.byteOffset, base.byteLength);
     const subMarker = ascii(base.subarray(12, 16));
     let cursor = 16;
@@ -255,7 +255,7 @@ export class TTARCH2Reader {
     if (!this.chunkSize || this.chunkSize > 16 * 1024 * 1024) throw new Error("Некоректний розмір блоку .ttarch2.");
     if (blockCount < 1 || blockCount > MAX_BLOCKS) throw new Error("Некоректна кількість стиснених блоків: " + blockCount + ".");
 
-    const tableLength = 8 + (blockCount + 1) * 8;
+    const tableLength = (blockCount + 1) * 8;
     const blockTable = await this.readAt(cursor + 8, tableLength, "таблиці стиснених блоків");
     const tableView = new DataView(blockTable.buffer, blockTable.byteOffset, blockTable.byteLength);
     let previous = readU64(tableView, 0);

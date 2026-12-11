@@ -94,8 +94,8 @@ function parseFileTable(header, directory) {
     const nameOffset = view.getUint16(row + 26, true);
     const absoluteNameOffset = namesStart + nameBlock * 0x10000 + nameOffset;
 
-    if (fileSize < 0 || fileSize > MAX_RESOURCE_BYTES) {
-      throw new Error("Ресурс №" + (i + 1) + " має непідтримуваний розмір.");
+    if (fileSize < 0) {
+      throw new Error("Ресурс №" + (i + 1) + " має некоректний розмір.");
     }
     if (absoluteNameOffset < namesStart || absoluteNameOffset >= namesEnd) {
       throw new Error("Пошкоджене зміщення назви ресурсу №" + (i + 1) + ".");

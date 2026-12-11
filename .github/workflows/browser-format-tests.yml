@@ -23,5 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check application module syntax
+        run: node --input-type=module --check < app.js
       - name: Run parser tests
         run: node --test tests/*.test.mjs

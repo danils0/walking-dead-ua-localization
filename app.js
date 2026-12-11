@@ -1,3 +1,5 @@
+import { TTARCH2Reader, inspectLuaBytes } from "./src/ttarch2-reader.js";
+
 (function () {
   "use strict";
 
@@ -566,7 +568,7 @@
       view.classList.toggle("active", active);
     });
     document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === viewName));
-    $("topbar-section").textContent = ({ workspace: "Переклад", glossary: "Глосарій", project: "Проєкт", contribute: "Внески", guide: "Інструкція" })[viewName] || "Переклад";
+    $("topbar-section").textContent = ({ workspace: "Переклад", glossary: "Глосарій", project: "Проєкт", contribute: "Внески", archives: "Файли гри", guide: "Інструкція" })[viewName] || "Переклад";
   }
 
   function openTermDialog(index) {
@@ -722,6 +724,228 @@
     }
   }
 
+
+  let activeArchiveReader = null;
+  let activeArchiveEntry = null;
+  let standaloneLuaName = null;
+  let currentGameFileBytes = null;
+  let currentGameFileIsText = false;
+
+  function formatArchiveSize(bytes) {
+    if (bytes < 1024) return bytes + " Б";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " КіБ";
+    if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " МіБ";
+    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " ГіБ";
+  }
+
+  function setArchiveStatus(message, isError) {
+    const status = $("archive-status");
+    status.textContent = message;
+    status.classList.toggle("archive-error", Boolean(isError));
+  }
+
+  function showGameFilePreview(name, bytes, allowLuaEdit) {
+    currentGameFileBytes = bytes;
+    currentGameFileIsText = false;
+    $("archive-preview-title").textContent = name;
+    $("archive-preview-size").textContent = formatArchiveSize(bytes.length);
+    $("archive-preview").readOnly = true;
+    const isLua = /\.lua$/i.test(name);
+    const inspection = isLua ? inspectLuaBytes(bytes) : null;
+
+    if (inspection && inspection.kind === "text") {
+      $("archive-preview").value = inspection.text;
+      $("archive-preview").readOnly = !allowLuaEdit;
+      currentGameFileIsText = Boolean(allowLuaEdit);
+      $("archive-preview-note").textContent = allowLuaEdit
+        ? "Текстовий Lua-скрипт. Можна відредагувати та завантажити окремим файлом."
+        : "Текстовий Lua-скрипт із архіву. Після редагування його можна завантажити окремо; змінений .ttarch2 поки не перепаковується.";
+    } else if (inspection && inspection.kind === "bytecode") {
+      $("archive-preview").value = inspection.message + "\n\nПерші байти: " + bytesToHex(bytes, 96);
+      $("archive-preview-note").textContent = inspection.message;
+    } else {
+      const note = inspection ? inspection.message : "Бінарний ресурс. Для цього типу ще немає текстового переглядача.";
+      $("archive-preview").value = note + "\n\nПерші байти: " + bytesToHex(bytes, 192);
+      $("archive-preview-note").textContent = note;
+    }
+    $("archive-download-button").disabled = false;
+  }
+
+  function bytesToHex(bytes, limit) {
+    const count = Math.min(bytes.length, limit);
+    const rows = [];
+    for (let i = 0; i < count; i += 16) {
+      const part = bytes.subarray(i, Math.min(i + 16, count));
+      const hex = Array.from(part, (value) => value.toString(16).padStart(2, "0")).join(" ");
+      const asciiText = Array.from(part, (value) => value >= 32 && value <= 126 ? String.fromCharCode(value) : ".");
+      rows.push(i.toString(16).padStart(8, "0") + "  " + hex.padEnd(47, " ") + "  " + asciiText.join(""));
+    }
+    if (bytes.length > count) rows.push("… показано " + count + " із " + bytes.length + " байтів");
+    return rows.join("\n");
+  }
+
+  function downloadGameFile(filename, bytes) {
+    const blob = new Blob([bytes], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename.replace(/[\\/:*?"<>|]/g, "_");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function renderArchiveFileList() {
+    const list = $("archive-files");
+    if (!activeArchiveReader) {
+      list.innerHTML = '<div class="archive-empty">Відкрийте .ttarch2, щоб переглянути його вміст.</div>';
+      $("archive-file-count").textContent = "0 файлів";
+      return;
+    }
+    const query = $("archive-search").value.trim().toLocaleLowerCase("uk");
+    const visible = activeArchiveReader.files.filter((file) => file.name.toLocaleLowerCase("uk").includes(query));
+    $("archive-file-count").textContent = countLabel(visible.length, "файл", "файли", "файлів");
+    if (!visible.length) {
+      list.innerHTML = '<div class="archive-empty">За цим запитом нічого не знайдено.</div>';
+      return;
+    }
+    list.innerHTML = visible.map((file) => {
+      const selected = activeArchiveEntry && file.index === activeArchiveEntry.index ? " selected" : "";
+      const extension = file.extension || "без типу";
+      return '<button class="archive-file-row' + selected + '" type="button" data-archive-index="' + file.index + '">' +
+        '<span class="archive-file-main"><strong>' + escapeHtml(file.name) + '</strong><small>' + escapeHtml(extension) + '</small></span>' +
+        '<span class="archive-file-size">' + formatArchiveSize(file.size) + '</span></button>';
+    }).join("");
+    list.querySelectorAll("[data-archive-index]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const entry = activeArchiveReader.files[Number(button.dataset.archiveIndex)];
+        if (entry) selectArchiveEntry(entry);
+      });
+    });
+  }
+
+  async function selectArchiveEntry(entry) {
+    if (!activeArchiveReader) return;
+    activeArchiveEntry = entry;
+    renderArchiveFileList();
+    $("archive-preview-title").textContent = entry.name;
+    $("archive-preview-size").textContent = formatArchiveSize(entry.size);
+    $("archive-preview").value = "Читання ресурсу…";
+    $("archive-preview").readOnly = true;
+    $("archive-preview-note").textContent = "Витягування лише цього ресурсу з локального архіву.";
+    $("archive-download-button").disabled = true;
+    setArchiveStatus("Читаю " + entry.name + "…", false);
+    try {
+      const bytes = await activeArchiveReader.readFile(entry);
+      showGameFilePreview(entry.name, bytes, true);
+      setArchiveStatus("Ресурс прочитано. Архів не змінено.", false);
+    } catch (error) {
+      currentGameFileBytes = null;
+      currentGameFileIsText = false;
+      $("archive-preview").value = error.message;
+      $("archive-preview-note").textContent = "Не вдалося прочитати цей ресурс.";
+      setArchiveStatus(error.message, true);
+    }
+  }
+
+  async function openGameFile() {
+    const file = $("archive-file-input").files[0];
+    if (!file) {
+      setArchiveStatus("Спочатку виберіть .ttarch2, .obb або звичайний .lua-файл.", true);
+      return;
+    }
+
+    $("archive-open-button").disabled = true;
+    $("archive-download-button").disabled = true;
+    activeArchiveReader = null;
+    activeArchiveEntry = null;
+    standaloneLuaName = null;
+    currentGameFileBytes = null;
+    currentGameFileIsText = false;
+    $("archive-files").innerHTML = '<div class="archive-empty">Обробка файлу…</div>';
+    $("archive-meta").hidden = true;
+    $("archive-preview").value = "";
+    $("archive-preview-note").textContent = "";
+    setArchiveStatus("Відкриваю " + file.name + "…", false);
+
+    try {
+      const lowerName = file.name.toLowerCase();
+      if (lowerName.endsWith(".lua")) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        standaloneLuaName = file.name;
+        showGameFilePreview(file.name, bytes, true);
+        $("archive-meta").hidden = false;
+        $("archive-meta").textContent = "Окремий Lua-файл · " + formatArchiveSize(file.size);
+        $("archive-files").innerHTML = '<div class="archive-empty">Відкрито окремий Lua-файл, не архів.</div>';
+        $("archive-file-count").textContent = "1 файл";
+        const inspection = inspectLuaBytes(bytes);
+        if (inspection.kind === "text") {
+          setArchiveStatus("Lua-файл відкрито. Редагування працює локально; натисніть «Завантажити файл», щоб зберегти копію.", false);
+        } else {
+          setArchiveStatus(inspection.message, true);
+        }
+      } else {
+        const reader = await TTARCH2Reader.open(file, { keyHex: $("archive-key").value });
+        activeArchiveReader = reader;
+        const info = reader;
+        $("archive-meta").hidden = false;
+        $("archive-meta").textContent = [
+          info.magic,
+          info.isCompressed ? "стиснений: " + info.compression : "без стиснення",
+          info.isEncrypted ? "зашифрований" : "не зашифрований",
+          "формат " + info.version,
+          info.chunkSize ? "блок " + formatArchiveSize(info.chunkSize) : "",
+          countLabel(info.files.length, "файл", "файли", "файлів")
+        ].filter(Boolean).join(" · ");
+        $("archive-search").value = "";
+        renderArchiveFileList();
+        const firstLua = info.files.find((entry) => entry.extension === ".lua");
+        if (firstLua) await selectArchiveEntry(firstLua);
+        else {
+          $("archive-preview-title").textContent = "Оберіть ресурс";
+          $("archive-preview-size").textContent = "";
+          $("archive-preview").value = "Каталог архіву прочитано. Виберіть файл зліва, щоб переглянути його вміст.";
+          $("archive-preview").readOnly = true;
+          $("archive-preview-note").textContent = "Доступні ресурси можна фільтрувати за назвою.";
+          setArchiveStatus("Архів відкрито. У каталозі " + info.files.length + " ресурсів.", false);
+        }
+      }
+    } catch (error) {
+      $("archive-files").innerHTML = '<div class="archive-empty">Архів не відкрито.</div>';
+      $("archive-file-count").textContent = "0 файлів";
+      $("archive-preview").value = error.message;
+      $("archive-preview-note").textContent = "Перевірте файл, формат стиснення та ключ, якщо архів зашифровано.";
+      setArchiveStatus(error.message, true);
+    } finally {
+      $("archive-open-button").disabled = false;
+    }
+  }
+
+  function saveCurrentGameFile() {
+    if (!currentGameFileBytes) return;
+    const bytes = currentGameFileIsText
+      ? new TextEncoder().encode($("archive-preview").value)
+      : currentGameFileBytes;
+    const name = activeArchiveEntry ? activeArchiveEntry.name : standaloneLuaName;
+    if (!name) return;
+    downloadGameFile(name, bytes);
+    showToast("Окремий файл завантажено. Вихідний .ttarch2 не змінювався.");
+  }
+
+  function initArchiveExplorer() {
+    $("archive-open-button").addEventListener("click", openGameFile);
+    $("archive-search").addEventListener("input", renderArchiveFileList);
+    $("archive-download-button").addEventListener("click", saveCurrentGameFile);
+    $("archive-key").addEventListener("input", () => {
+      if ($("archive-key").value) {
+        $("archive-key-note").textContent = "Ключ використовується лише для цього відкриття й не зберігається.";
+      } else {
+        $("archive-key-note").textContent = "Ключ не записується в localStorage.";
+      }
+    });
+  }
+
   function resetWorkspace() {
     if (!confirm("Скинути всі локальні репліки та глосарій і повернути демонстраційні дані? Спершу експортуйте резервну копію, якщо вона потрібна.")) return;
     entries = clone(DEMO_ENTRIES);
@@ -736,6 +960,7 @@
 
   function init() {
     loadSaved();
+    initArchiveExplorer();
     $("import-button").addEventListener("click", () => $("file-input").click());
     $("empty-import-button").addEventListener("click", () => $("file-input").click());
     $("file-input").addEventListener("change", (event) => handleImportFiles(event.target.files));

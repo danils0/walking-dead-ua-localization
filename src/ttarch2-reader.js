@@ -177,8 +177,8 @@ export class TTARCH2Reader {
     } else {
       this.isCompressed = true;
       this.isEncrypted = this.magic === "ECTT" || this.magic === "eCTT";
-      if (!["ECTT", "CTT", "eCTT", "zCTT"].includes(this.magic)) {
-        throw new Error("Невідома сигнатура .ttarch2: " + this.magic + ".");
+      if (!["ECTT", "ZCTT", "eCTT", "zCTT"].includes(this.magic)) {
+        throw new Error("Непідтримувана сигнатура .ttarch2: " + this.magic + ".");
       }
       this.compression = (this.magic === "eCTT" || this.magic === "zCTT") ? "oodle" : "deflate";
       if (this.compression === "oodle") {

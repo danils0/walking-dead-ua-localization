@@ -211,7 +211,7 @@
           <div class="archive-open-fields">
             <label class="archive-field">
               <span>ФАЙЛ ГРИ</span>
-              <input id="archive-file-input" type="file" accept=".ttarch2,.obb,.lua">
+              <input id="archive-file-input" type="file" accept=".ttarch2,.obb,.lua,.lenc">
             </label>
             <label class="archive-field archive-key-field">
               <span>КЛЮЧ BLOWFISH (HEX, ЗА ПОТРЕБИ)</span>
@@ -221,11 +221,11 @@
           </div>
           <div class="archive-help">
             <span id="archive-key-note">Ключ не записується в localStorage.</span>
-            <span>Oodle та скомпільований Lua поки не підтримуються.</span>
+            <span>Oodle, зашифрований Lua та Lua-байткод поки не розшифровуються.</span>
           </div>
         </div>
 
-        <div class="archive-status" id="archive-status" role="status" aria-live="polite">Виберіть файл .ttarch2 або звичайний .lua.</div>
+        <div class="archive-status" id="archive-status" role="status" aria-live="polite">Виберіть файл .ttarch2, .obb, .lua або .lenc.</div>
 
         <div class="archive-meta" id="archive-meta" hidden></div>
 
@@ -258,7 +258,7 @@
 
         <div class="archive-warning">
           <strong>Що підтримує ця версія</strong>
-          <p>Читання каталогів .ttarch2 без стиснення та DEFLATE, включно із зашифрованими архівами з введеним ключем TTG Blowfish v7. Можна переглядати та завантажувати окремі ресурси. Звичайні текстові .lua можна редагувати й зберігати окремо. Oodle, декомпіляція Lua-байткоду та повторне пакування зміненого архіву ще не реалізовані.</p>
+          <p>Читання каталогів .ttarch2 без стиснення та DEFLATE, включно із зашифрованими архівами з введеним ключем TTG Blowfish v7. Можна переглядати та завантажувати окремі ресурси. Звичайні текстові .lua можна редагувати й зберігати окремо. Заголовки зашифрованих Lua (LEn/LEo) розпізнаються, але розшифрування, декомпіляція байткоду, Oodle та повторне пакування зміненого архіву ще не реалізовані.</p>
         </div>
       </section>
 

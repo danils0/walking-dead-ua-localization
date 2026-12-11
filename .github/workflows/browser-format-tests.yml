@@ -1,0 +1,29 @@
+name: Browser format tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/browser-ttarch2-reader
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check application module syntax
+        run: node --input-type=module --check < app.js
+      - name: Run parser tests
+        run: node --test tests/*.test.mjs

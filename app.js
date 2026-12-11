@@ -894,6 +894,7 @@ import { TTARCH2Reader, inspectLuaBytes } from "./src/ttarch2-reader.js";
           info.magic,
           info.isCompressed ? "стиснений: " + info.compression : "без стиснення",
           info.isEncrypted ? "зашифрований" : "не зашифрований",
+          info.usedBuiltInKey ? "ключ TTG-Tools: Definitive Series" : (info.isEncrypted ? "власний ключ" : ""),
           "формат " + info.version,
           info.chunkSize ? "блок " + formatArchiveSize(info.chunkSize) : "",
           countLabel(info.files.length, "файл", "файли", "файлів")
@@ -939,9 +940,9 @@ import { TTARCH2Reader, inspectLuaBytes } from "./src/ttarch2-reader.js";
     $("archive-download-button").addEventListener("click", saveCurrentGameFile);
     $("archive-key").addEventListener("input", () => {
       if ($("archive-key").value) {
-        $("archive-key-note").textContent = "Ключ використовується лише для цього відкриття й не зберігається.";
+        $("archive-key-note").textContent = "Власний ключ використовується лише для цього відкриття й не зберігається.";
       } else {
-        $("archive-key-note").textContent = "Ключ не записується в localStorage.";
+        $("archive-key-note").textContent = "Для Definitive Series ключ застосовується автоматично; власний ключ має пріоритет. Нічого не зберігається.";
       }
     });
   }

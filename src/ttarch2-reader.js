@@ -3,7 +3,7 @@ import { TelltaleBlowfishV7 } from "./telltale-blowfish-v7.js";
 const MAX_FILES = 1000000;
 const MAX_HEADER_BYTES = 256 * 1024 * 1024;
 const MAX_BLOCKS = 100000;
-const MAX_RESOURCE_BYTES = 1024 * 1024 * 1024;
+const MAX_RESOURCE_BYTES = 256 * 1024 * 1024;
 
 function ascii(bytes) {
   let result = "";
@@ -331,7 +331,7 @@ export class TTARCH2Reader {
     if (!entry || !Number.isInteger(entry.index) || this.files[entry.index] !== entry) {
       throw new Error("Вибрано невідомий ресурс архіву.");
     }
-    if (entry.size > MAX_RESOURCE_BYTES) throw new Error("Ресурс завеликий для попереднього перегляду в браузері.");
+    if (entry.size > MAX_RESOURCE_BYTES) throw new Error("Ресурс перевищує безпечний ліміт 256 MiB для обробки в браузері.");
     if (!this.isCompressed) {
       return this.readAt(this.dataOffset + entry.offset, entry.size, entry.name);
     }
@@ -363,6 +363,9 @@ export class TTARCH2Reader {
 
 export function inspectLuaBytes(bytes) {
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (data.length >= 4 && data[0] === 0x1b && data[1] === 0x4c && data[2] === 0x45 && (data[3] === 0x6e || data[3] === 0x6f)) {
+    return { kind: "encrypted", message: "Це зашифрований Lua-ресурс TTG (LEn/LEo). Розшифрування ще не підключене." };
+  }
   if (data.length >= 5 && data[0] === 0x1b && data[1] === 0x4c && data[2] === 0x75 && data[3] === 0x61) {
     return { kind: "bytecode", message: "Це скомпільований Lua-байткод. Декомпілятор ще не підключений." };
   }
